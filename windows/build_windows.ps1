@@ -50,10 +50,9 @@ Copy-TreeIfChanged (Split-Path $exe) $package
 foreach ($directory in @('qemu', 'scripts', 'docs', 'keystores', 'examples', 'assets')) {
     Copy-Item -LiteralPath (Join-Path $repo $directory) -Destination $package -Recurse -Force
 }
-New-Item -ItemType Directory -Force -Path (Join-Path $package 'third_party') | Out-Null
-foreach ($file in @('qemu-11.1.3.tar.xz', 'qemu-11.1.3.tar.xz.sig')) {
-    Copy-Item -LiteralPath (Join-Path $repo "third_party/$file") -Destination (Join-Path $package 'third_party') -Force
-}
+# QEMU source is downloaded and SHA-256 verified by setup_qemu.sh on first
+# launch. Keeping its 142 MiB xz archive here bloats the Windows installer and
+# duplicates that existing bootstrap path.
 foreach ($file in @('flipperemu', 'LICENSE', 'README.md', 'PLAN.md', 'RESEARCH.md')) {
     Copy-Item -LiteralPath (Join-Path $repo $file) -Destination $package -Force
 }
@@ -67,7 +66,8 @@ if (Test-Path -LiteralPath $archive) { Remove-Item -LiteralPath $archive -Force 
 # Windows PowerShell Compress-Archive cannot handle every filename in the
 # upstream QEMU source tree. bsdtar handles the portable package reliably.
 & tar.exe -a -c -f $archive -C $package `
-    --exclude=./third_party/qemu-11.1.3 --exclude=./build .
+    --exclude=./third_party/qemu-11.1.3 --exclude=./third_party/qemu-11.1.3.tar.xz `
+    --exclude=./third_party/qemu-11.1.3.tar.xz.sig --exclude=./build .
 if ($LASTEXITCODE -ne 0) { throw 'Windows package archive failed' }
 
 Write-Host "Built: $exe"
