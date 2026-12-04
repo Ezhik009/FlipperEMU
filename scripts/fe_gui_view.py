@@ -21,6 +21,8 @@ from PySide6 import QtCore, QtGui, QtWidgets
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QTransform
 
+import fe_rgb_backlight
+
 # ---- where everything is, in LCD pixels
 
 VIEW_W, VIEW_H = 440, 180                       # (room at the right: the cable)
@@ -319,7 +321,13 @@ class FlipperView(QtWidgets.QWidget):
         self.hint = ()                  # ... and says this, in lines
         self.blank = False              # held in reset: dark, nothing said
         self.rgb_backlight = False      # Momentum enables the RGB LCD backlight
-        self.display_rgb = 0            # LP5562 output from Momentum's LED/rainbow settings
+        self.display_rgb = 0            # RGB backlight; independent of status LED
+        self.rgb_colors = ((255, 69, 0),) * 3
+        self.rgb_mode = 0
+        self.rgb_speed = 5
+        self.rgb_interval = 250
+        self.rgb_saturation = 255
+        self.rgb_phase = 0
         self.paused = ""                # time stands still on it: why
         self.ir_until = 0               # the IR window glows until then (ms)
         self.down = {}                  # key -> who holds it (mouse, keys)
@@ -336,6 +344,8 @@ class FlipperView(QtWidgets.QWidget):
         self.shaker = QtCore.QTimer(self)
         self.shaker.setInterval(33)
         self.shaker.timeout.connect(self._shake)
+        self.rgb_timer = QtCore.QTimer(self)
+        self.rgb_timer.timeout.connect(self._advance_rgb)
         self.setFocusPolicy(Qt.StrongFocus)
         self.setMouseTracking(True)
         self.setContextMenuPolicy(Qt.DefaultContextMenu)
@@ -368,16 +378,48 @@ class FlipperView(QtWidgets.QWidget):
 
     def set_backlight(self, level):
         self._set(backlight=max(0, min(255, level)))
+        self._sync_rgb_timer()
 
-    def set_rgb_backlight(self, enabled):
-        # The color itself is selected in Momentum's LCD LED / Rainbow items;
-        # those settings program the emulated LP5562 and arrive through set_led.
-        self._set(rgb_backlight=bool(enabled),
-                  display_rgb=self.led if enabled else 0)
+    def set_rgb_backlight(self, enabled, settings=None):
+        """Apply Momentum's SK6805 LCD settings, not the status LED signal."""
+        self.rgb_backlight = bool(enabled)
+        if settings:
+            self.rgb_colors = tuple(tuple(c) for c in settings["colors"])
+            self.rgb_mode = settings["rainbow_mode"]
+            self.rgb_speed = settings["rainbow_speed"]
+            self.rgb_interval = settings["rainbow_interval"]
+            self.rgb_saturation = settings["rainbow_saturation"]
+        self._update_display_rgb()
+        self._sync_rgb_timer()
+        self.update()
 
     def set_led(self, rgb):
         rgb &= 0xFFFFFF
-        self._set(led=rgb, display_rgb=rgb if self.rgb_backlight else 0)
+        self._set(led=rgb)
+
+    def _sync_rgb_timer(self):
+        if self.rgb_backlight and self.backlight and self.rgb_mode:
+            interval = max(50, self.rgb_interval)
+            if self.rgb_timer.interval() != interval:
+                self.rgb_timer.setInterval(interval)
+            if not self.rgb_timer.isActive():
+                self.rgb_timer.start()
+        else:
+            self.rgb_timer.stop()
+        self._update_display_rgb()
+
+    def _advance_rgb(self):
+        self.rgb_phase = (self.rgb_phase + self.rgb_speed) & 0xFF
+        self._update_display_rgb()
+
+    def _update_display_rgb(self):
+        settings = {
+            "colors": self.rgb_colors,
+            "rainbow_mode": self.rgb_mode,
+            "rainbow_saturation": self.rgb_saturation,
+        }
+        value = fe_rgb_backlight.screen_rgb(settings, self.rgb_phase)
+        self._set(display_rgb=value if self.rgb_backlight else 0)
 
     def set_vibro(self, on):
         if self._set(vibro=bool(on)):
@@ -760,7 +802,7 @@ class FlipperView(QtWidgets.QWidget):
     def draw_screen(self, p, t, k):
         dark = self.power != "on" or self.blank or self.frame is None
         light = self.backlight / 255
-        if self.rgb_backlight and self.display_rgb:
+        if self.rgb_backlight:
             rgb = QColor(self.display_rgb)
             tint = mix("#ffffff", rgb, 0.72)
             ink = mix("#111111", mix(rgb, "#111111", 0.72), 0.78)

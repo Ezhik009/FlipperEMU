@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="${VERSION:-0.1.2}"
+VERSION="${VERSION:-0.1.3}"
 ARCH="${DEB_ARCH:-amd64}"
 STAGE="$(mktemp -d "${TMPDIR:-/tmp}/flipper-zero-emulator-deb.XXXXXX")"
 OUT="$ROOT/dist/flipper-zero-emulator_${VERSION}_${ARCH}.deb"

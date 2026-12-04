@@ -1553,6 +1553,32 @@ class Driver:
 
     # ---- the checks
 
+    def rgb_backlight_separation(self):
+        v = self.win.view
+        old_led = v.led
+        old_settings = {
+            "colors": v.rgb_colors,
+            "rainbow_mode": v.rgb_mode,
+            "rainbow_speed": v.rgb_speed,
+            "rainbow_interval": v.rgb_interval,
+            "rainbow_saturation": v.rgb_saturation,
+        }
+        old_enabled = v.rgb_backlight
+        test_settings = {
+            "colors": ((255, 0, 0), (0, 255, 0), (0, 0, 255)),
+            "rainbow_mode": 0,
+            "rainbow_speed": 5,
+            "rainbow_interval": 250,
+            "rainbow_saturation": 255,
+        }
+        v.set_rgb_backlight(True, test_settings)
+        screen = v.display_rgb
+        v.set_led(0xFF0000)
+        independent = screen == 0x555555 and v.display_rgb == screen and v.led == 0xFF0000
+        v.set_rgb_backlight(old_enabled, old_settings)
+        v.set_led(old_led)
+        check("Momentum RGB LCD is independent of the status LED", independent)
+
     def checks(self):
         w, v = self.win, self.win.view
         v.setFocus()
@@ -1563,6 +1589,7 @@ class Driver:
               self.until(lambda: w.state == "on" and v.frame, 20))
         if not check("boot: 'Startup complete'", self.booted()):
             return
+        self.rgb_backlight_separation()
         self.spin(3)
         self.click("back")              # whatever the first scene is
         self.spin(1.2)

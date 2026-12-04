@@ -144,9 +144,11 @@ panels, restrained shadows, compact left navigation, and pixel icons. The virtua
 uses Momentum's saved Shell Color setting to select a matching virtual black, white or
 transparent case. The LCD color follows Momentum's settings at **MNTM > Misc > Screen >
 RGB Settings**: enable **RGB Backlight**, then choose **LCD LED 1/2/3** colors or a
-**Rainbow LCD** mode. Those settings program the emulated LP5562 backlight driver, and its
-output tints the live monochrome framebuffer. The RGB backlight is simulated in the
-emulator; the real device needs a physical backlight mod for these options. Momentum's
-speaker PWM tone is played through the WSLg audio output. See [third-party
+**Rainbow LCD** mode. The emulator reads Momentum's separate RGB backlight settings
+and applies their three-color blend or rainbow mode to the live monochrome framebuffer.
+The status indicator remains driven by the emulated LP5562 LED output and can display a
+different color. RGB screen lighting is simulated; the real device needs a physical
+backlight mod for these Momentum options. Momentum's speaker PWM tone is played through
+the WSLg audio output. See [third-party
 notices](docs/THIRD_PARTY_NOTICES.md) for the embedded firmware version, GPL-3.0 license
 and corresponding source.

@@ -24,6 +24,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 
@@ -35,6 +36,7 @@ import fe_gui_ble
 import fe_gui_widgets as W
 import fe_header
 import fe_record
+import fe_rgb_backlight
 from fe_gui_link import PanelLink
 from fe_gui_view import (LIT_BG, LIT_FG, VIEW_H, VIEW_W, FlipperView,
                          app_icon)
@@ -140,31 +142,31 @@ def install_pixel_style(app):
     font_id = QtGui.QFontDatabase.addApplicationFont(str(font_file))
     families = QtGui.QFontDatabase.applicationFontFamilies(font_id) if font_id >= 0 else []
     app.setProperty("flipper_pixel_font", families[0] if families else "Courier New")
-    app.setFont(QtGui.QFont("Courier New", 10))
+    app.setFont(QtGui.QFont("Segoe UI", 10))
     app.setStyleSheet(r"""
-        QMainWindow, QWidget { background: #f5f3ef; color: #292725; }
-        QMenuBar { background: rgba(255,255,255,232); color: #292725; border-bottom: 1px solid rgba(242,109,33,150); padding: 2px; }
+        QMainWindow, QWidget { background: #e9e9eb; color: #292725; }
+        QMenuBar { background: rgba(255,255,255,190); color: #292725; border-bottom: 1px solid rgba(255,255,255,220); padding: 2px; }
         QMenuBar::item { background: transparent; padding: 6px 9px; }
         QMenuBar::item:selected, QMenu::item:selected { background: #f26d21; color: #ffffff; }
-        QMenu { background: rgba(255,255,255,245); color: #292725; border: 1px solid #f26d21; padding: 3px; }
+        QMenu { background: rgba(248,248,250,242); color: #292725; border: 1px solid rgba(255,255,255,230); padding: 3px; }
         QMenu::item { padding: 5px 20px 5px 8px; }
-        QToolBar { background: rgba(255,255,255,220); color: #292725; border: 0; border-bottom: 1px solid rgba(242,109,33,100); spacing: 5px; padding: 4px; }
+        QToolBar { background: rgba(255,255,255,165); color: #292725; border: 0; border-bottom: 1px solid rgba(255,255,255,210); spacing: 5px; padding: 4px; }
         QToolBar::separator { background: #d7d1ca; width: 1px; margin: 3px 6px; }
         QStatusBar { background: rgba(255,255,255,225); color: #57514b; border-top: 1px solid #ded8d0; }
         QStatusBar::item { border: 0; }
         QDockWidget { color: #292725; titlebar-close-icon: none; titlebar-normal-icon: none; }
         QDockWidget::title { background: rgba(255,255,255,220); border-bottom: 1px solid #f26d21; padding: 5px; }
-        QPushButton, QToolButton, QComboBox { background: rgba(255,255,255,215); color: #302d29; border: 1px solid #d8d1c9; border-radius: 5px; padding: 5px 7px; }
+        QPushButton, QToolButton, QComboBox { background: rgba(255,255,255,190); color: #302d29; border: 1px solid rgba(255,255,255,240); border-radius: 9px; padding: 5px 7px; }
         QPushButton:hover, QToolButton:hover, QComboBox:hover { border-color: #f26d21; color: #d85a12; background: rgba(255,255,255,245); }
         QPushButton:checked, QToolButton:checked { background: #f26d21; color: #ffffff; border: 1px solid #e85f12; }
-        QWidget#navigationRail { background: rgba(255,255,255,218); border-right: 1px solid #e4ddd5; }
+        QWidget#navigationRail { background: rgba(255,255,255,135); border-right: 1px solid rgba(255,255,255,220); }
         QLabel#navBrand { color: #e96619; padding: 10px 6px; }
-        QPushButton#navButton { background: rgba(255,255,255,120); font-family: "Press Start 2P"; font-size: 6pt; text-align: left; min-height: 28px; padding: 3px 4px; border-left: 3px solid transparent; border-right: 0; border-top: 0; border-bottom: 1px solid rgba(80,65,50,24); }
+        QPushButton#navButton { background: rgba(255,255,255,105); font-family: "Segoe UI"; font-size: 9pt; font-weight: 600; text-align: left; min-height: 28px; padding: 3px 7px; border-left: 3px solid transparent; border-right: 0; border-top: 0; border-bottom: 1px solid rgba(255,255,255,175); }
         QPushButton#navButton:checked { background: rgba(242,109,33,30); color: #d85a12; border-left: 3px solid #f26d21; }
         QLabel#deviceState { color: #d85a12; background: rgba(255,255,255,190); padding: 3px 8px; border: 1px solid rgba(242,109,33,150); border-radius: 4px; }
         QLabel#topBrand { color: #f26d21; padding: 2px 6px; }
         QPlainTextEdit, QTextEdit, QLineEdit { background: rgba(255,255,255,210); color: #292725; border: 1px solid #d8d1c9; border-radius: 5px; selection-background-color: #f26d21; selection-color: #ffffff; }
-        QPlainTextEdit, QTextEdit { font-family: "Courier New"; font-size: 10pt; }
+        QPlainTextEdit, QTextEdit { font-family: "Consolas"; font-size: 10pt; }
         QScrollBar:vertical, QScrollBar:horizontal { background: rgba(255,255,255,100); width: 12px; height: 12px; margin: 0; }
         QScrollBar::handle:vertical, QScrollBar::handle:horizontal { background: #c9c1b8; min-height: 18px; min-width: 18px; border-radius: 3px; }
         QScrollBar::handle:vertical:hover, QScrollBar::handle:horizontal:hover { background: #f26d21; }
@@ -252,6 +254,8 @@ def human_size(n):
     for unit in ("bytes", "KB", "MB", "GB"):
         if n < 1024 or unit == "GB":
             return f"{n:.0f} {unit}"
+
+
         n /= 1024
 
 
@@ -3314,12 +3318,32 @@ class MainWindow(QtWidgets.QMainWindow):
             except ValueError:
                 values.pop("spoof_color", None)
         rgb = values.get("rgb_backlight", "false").lower() in ("1", "true", "yes")
-        self.view.set_rgb_backlight(rgb)
+        backlight_settings = None
+        if rgb:
+            backlight_settings = self.read_rgb_backlight_settings(image)
+        self.view.set_rgb_backlight(rgb, backlight_settings)
         if values != self.momentum_settings:
             self.momentum_settings = values
             if self.follow_momentum_shell and "spoof_color" in values:
                 self.apply_shell_theme(self.momentum_shell_theme(
                     values["spoof_color"]))
+
+    @staticmethod
+    def read_rgb_backlight_settings(image):
+        """Read Momentum's binary RGB screen settings from its FAT SD image."""
+        try:
+            with tempfile.NamedTemporaryFile(prefix="fe-rgb-") as tmp:
+                result = subprocess.run(
+                    ["mcopy", "-o", "-i", str(image),
+                     "::/.int/.rgb_backlight.settings", tmp.name],
+                    capture_output=True, timeout=1.5, check=False,
+                    env={**os.environ, "MTOOLS_SKIP_CHECK": "1"})
+                if result.returncode:
+                    return None
+                tmp.seek(0)
+                return fe_rgb_backlight.decode(tmp.read())
+        except (OSError, subprocess.SubprocessError):
+            return None
 
     def fit(self):
         self.centralWidget().adjustSize()
