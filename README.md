@@ -1,4 +1,4 @@
-# Flipper Zero Firmware Emulator for Windows
+# Flipper Zero Emulator
 
 This project boots the real Flipper Zero firmware in a full-system QEMU machine model of
 the STM32WB55. It is not a screenshot or menu mock-up. The QEMU board implementation,
