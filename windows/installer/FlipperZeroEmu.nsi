@@ -45,15 +45,16 @@ BrandingText "FlipperEmu · firmware emulator"
 
 Section "FlipperEmu" SEC_MAIN
   SectionIn RO
+  SetOutPath "$PLUGINSDIR"
+  File /oname=FlipperZeroEmu-Windows.zip "${FE_REPO}\dist\FlipperZeroEmu-Windows.zip"
+  File /oname=Extract.ps1 "${FE_REPO}\windows\installer\Extract.ps1"
   SetOutPath "$INSTDIR"
   DetailPrint "Распаковка файлов приложения..."
-  File /oname=FlipperZeroEmu-Windows.zip "${FE_REPO}\dist\FlipperZeroEmu-Windows.zip"
-  nsExec::ExecToLog 'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Expand-Archive -LiteralPath ''$INSTDIR\FlipperZeroEmu-Windows.zip'' -DestinationPath ''$INSTDIR'' -Force"'
+  nsExec::ExecToLog '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\Extract.ps1" -Archive "$PLUGINSDIR\FlipperZeroEmu-Windows.zip" -Destination "$INSTDIR"'
   Pop $0
   ${If} $0 != 0
     Abort "Не удалось распаковать пакет приложения (код $0)."
   ${EndIf}
-  Delete "$INSTDIR\FlipperZeroEmu-Windows.zip"
   ${IfNot} ${FileExists} "$INSTDIR\FlipperZeroEmu.exe"
     Abort "В пакете не найден FlipperZeroEmu.exe."
   ${EndIf}
