@@ -1,5 +1,6 @@
 # regenerable / large
 dist/
+website/downloads/FlipperZeroEmu-Setup.exe
 build/
 build-windows/
 third_party/
