@@ -37,6 +37,27 @@ BUILD="$QEMU_CACHE/build/qemu"
 PLUGIN_OUT="${FLIPPEREMU_PLUGIN_DIR:-$ROOT/build/plugins}"
 TARBALL="$TP/qemu-$QEMU_VERSION.tar.xz"
 
+# QEMU's first build is memory-heavy.  Keep the old 2 GiB Atom-class laptops
+# from spawning one compiler per logical CPU and being killed by the OOM killer.
+build_jobs() {
+    if [[ -n "${FLIPPEREMU_BUILD_JOBS:-}" ]]; then
+        printf '%s\n' "$FLIPPEREMU_BUILD_JOBS"
+        return
+    fi
+    local mem_kib cores
+    cores="$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)"
+    if [[ -r /proc/meminfo ]]; then
+        mem_kib="$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)"
+        if [[ "$mem_kib" -lt 3145728 ]]; then
+            printf '1\n'
+            return
+        fi
+    fi
+    (( cores > 4 )) && cores=4
+    printf '%s\n' "$cores"
+}
+NINJA_JOBS="$(build_jobs)"
+
 # ninja runs the build's own meson whenever the build files are to be made
 # again, and that meson lives in a Python venv that QEMU's configure made.
 # An upgrade of the system's Python (3.14 to 3.15, say) leaves the venv's
@@ -85,7 +106,7 @@ build_plugins() {
 if [[ "${1:-}" == "--build" ]]; then
     revive_venv
     build_plugins
-    exec ninja -C "$BUILD" qemu-system-arm
+    exec ninja -C "$BUILD" -j "$NINJA_JOBS" qemu-system-arm
 fi
 
 mkdir -p "$TP" "$BUILD"
@@ -212,5 +233,5 @@ revive_venv
 
 build_plugins
 echo ">> building"
-ninja -C "$BUILD" qemu-system-arm qemu-img
+ninja -C "$BUILD" -j "$NINJA_JOBS" qemu-system-arm qemu-img
 echo ">> $BUILD/qemu-system-arm"

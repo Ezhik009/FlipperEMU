@@ -89,14 +89,14 @@ You can also run the backend directly in WSL after the first build:
 ./flipperemu run -f firmware.elf
 ```
 
-## Debian 12 i386 package
+## 64-bit Debian and antiX package
 
-`linux/build-deb.sh` produces `dist/flipper-zero-emulator_0.1.1_i386.deb`. Build it
-on Debian (or WSL Debian) with `bash linux/build-deb.sh`, then install it on a
-Debian 12 32-bit PC with:
+`linux/build-deb.sh` produces `dist/flipper-zero-emulator_0.1.2_amd64.deb`. Build it
+on 64-bit Debian (or WSL Debian) with `bash linux/build-deb.sh`, then install it on
+a 64-bit Debian or antiX system with:
 
 ```sh
-sudo apt install ./flipper-zero-emulator_0.1.1_i386.deb
+sudo apt install ./flipper-zero-emulator_0.1.2_amd64.deb
 flipper-zero-emu
 ```
 
@@ -106,13 +106,15 @@ PySide6 import interface; the first launch downloads the pinned QEMU source and
 compiles it for the host in `~/.cache/FlipperEmu`. Flash, SD-card and settings data live in
 `~/.local/share/FlipperZeroEmu`. The first boot needs network access only if the
 bundled QEMU source archive is missing or package dependencies were not fetched
-by apt. Internet access is required on the first launch to fetch QEMU; the launcher
-does not use pip or modify system Python.
+by apt. The QEMU build uses Python's `venv` support (`python3-venv`); this is now
+declared as a package dependency. Internet access is required on the first launch
+to fetch QEMU; the launcher does not use pip or modify system Python.
 
-This package targets Debian 12 Bookworm i386. Debian 13 no longer offers i386
-as a standalone PC installation target; its i386 packages are intended for
-multiarch on amd64. QEMU must be built and run on the target i386 machine, so
-the Debian package is not a precompiled 32-bit QEMU binary.
+QEMU 11 requires a 64-bit x86 host, so 32-bit i386 Linux installations are not
+supported. A 64-bit-capable CPU running a 32-bit OS must be reinstalled with a
+64-bit OS before this package can run. On systems with less than 3 GiB of RAM,
+the first QEMU build is limited to one compiler job to reduce memory pressure;
+on a 2 GiB Atom netbook it will still be very slow and may need swap space.
 
 ## Architecture and development
 

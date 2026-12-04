@@ -67,15 +67,19 @@ class Stand:
 
     def __init__(self, work, name, have):
         self.root = work / name
-        self.src = self.root / "third_party" / QEMU
+        self.src = self.root / ".cache" / "third_party" / QEMU
         (self.root / "scripts").mkdir(parents=True)
-        (self.root / "build" / "qemu").mkdir(parents=True)
+        (self.root / "build").mkdir()
+        (self.root / ".cache" / "build" / "qemu").mkdir(parents=True)
+        (self.root / ".cache" / "third_party").mkdir(parents=True)
         (self.root / "scripts" / "setup_qemu.sh").symlink_to(SCRIPT)
         (self.root / "qemu").symlink_to(ROOT / "qemu")
+        (self.root / "third_party").symlink_to(ROOT / "third_party")
         shutil.copytree(work / "pristine" / QEMU, self.src)
-        (self.root / "build" / "qemu" / "build.ninja").touch()  # no configure
+        (self.root / ".cache" / "build" / "qemu" / "build.ninja").touch()
         self.env = dict(os.environ, PATH=f"{work / 'bin'}:{os.environ['PATH']}",
-                        TMPDIR=str(work / "tmp"))
+                        TMPDIR=str(work / "tmp"),
+                        FLIPPEREMU_QEMU_CACHE=str(self.root / ".cache"))
         # (no backup file from the making: a patch goes in some lines from
         # where it says when an earlier one to its file is left out)
         self.made = all([patch(self.src, p, "--no-backup-if-mismatch")
@@ -90,7 +94,7 @@ class Stand:
                            stdin=subprocess.DEVNULL)
         out = r.stdout + r.stderr
         return (r.returncode, re.findall(r"^>> applying (\d{4})", out, re.M),
-                bool(re.search(r"^ninja -C \S+ qemu-system-arm", out, re.M)), out)
+                bool(re.search(r"^ninja -C \S+ -j \d+ qemu-system-arm", out, re.M)), out)
 
     def same(self, other):
         """The patched files are the other tree's, byte for byte"""
@@ -224,7 +228,7 @@ def main():
         # a build whose venv the system's Python left behind (3.14 to 3.15,
         # 2026-11-13): its meson stops at "No module named 'mesonbuild'"
         s = Stand(work, "python", PATCHES)
-        build = s.root / "build" / "qemu"
+        build = s.root / ".cache" / "build" / "qemu"
         meson = build / "pyvenv" / "bin" / "meson"
         meson.parent.mkdir(parents=True)
         configured = build / "configured.txt"

@@ -2,14 +2,14 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="${VERSION:-0.1.1}"
-ARCH="${DEB_ARCH:-i386}"
+VERSION="${VERSION:-0.1.2}"
+ARCH="${DEB_ARCH:-amd64}"
 STAGE="$(mktemp -d "${TMPDIR:-/tmp}/flipper-zero-emulator-deb.XXXXXX")"
 OUT="$ROOT/dist/flipper-zero-emulator_${VERSION}_${ARCH}.deb"
 trap 'rm -rf "$STAGE"' EXIT
 
-if [[ "$ARCH" != i386 ]]; then
-    echo "This package recipe targets Debian 12 i386; DEB_ARCH must be i386." >&2
+if [[ "$ARCH" != amd64 ]]; then
+    echo "QEMU 11 requires a 64-bit host; build this package with DEB_ARCH=amd64." >&2
     exit 2
 fi
 command -v dpkg-deb >/dev/null || { echo "Install dpkg-deb (dpkg package)." >&2; exit 2; }

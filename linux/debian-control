@@ -1,10 +1,10 @@
 Package: flipper-zero-emulator
-Version: 0.1.1
+Version: 0.1.2
 Section: electronics
 Priority: optional
-Architecture: i386
+Architecture: amd64
 Maintainer: FlipperZeroEmu contributors
-Depends: python3 (>= 3.11), python3-pyqt6, python3-pyqt6.qtmultimedia, python3-pil, python3-numpy, build-essential, pkg-config, ninja-build, libglib2.0-dev, libpixman-1-dev, zlib1g-dev, libgtk-3-dev, libslirp-dev, libfdt-dev
-Description: Flipper Zero firmware emulator for Debian 12 i386
+Depends: python3 (>= 3.11), python3-venv, python3-pyqt6, python3-pyqt6.qtmultimedia, python3-pil, python3-numpy, build-essential, pkg-config, ninja-build, libglib2.0-dev, libpixman-1-dev, zlib1g-dev, libgtk-3-dev, libslirp-dev, libfdt-dev
+Description: Flipper Zero firmware emulator for 64-bit Debian and antiX
  Boots the bundled Momentum firmware in the FlipperEmu STM32WB55 QEMU
- machine model. QEMU is built locally on first launch for this architecture.
+ machine model. QEMU is built locally on first launch for 64-bit x86 systems.
