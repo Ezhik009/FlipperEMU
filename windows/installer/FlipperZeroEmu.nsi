@@ -19,6 +19,10 @@ BrandingText "FlipperEmu · firmware emulator"
 !define MUI_ABORTWARNING
 !define MUI_ICON "${FE_REPO}\assets\icons\FlipperZeroEmu.ico"
 !define MUI_UNICON "${FE_REPO}\assets\icons\FlipperZeroEmu.ico"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "${FE_REPO}\windows\installer\flipper-sidebar.bmp"
+!define MUI_HEADERIMAGE
+!define MUI_HEADERIMAGE_BITMAP "${FE_REPO}\windows\installer\flipper-header.bmp"
+!define MUI_HEADERIMAGE_RIGHT
 !define MUI_WELCOMEPAGE_TITLE "Добро пожаловать в FlipperEmu"
 !define MUI_WELCOMEPAGE_TEXT "Установщик Flipper Zero Emulator.$\r$\n$\r$\nВиртуальный Flipper Zero с прошивкой Momentum для Windows 10 и 11.$\r$\n$\r$\nНовые версии эмулятора можно скачать на странице релизов GitHub (ссылка будет на последнем шаге).$\r$\n$\r$\nНажмите «Далее», чтобы выбрать папку установки."
 !define MUI_FINISHPAGE_TITLE "Установка завершена"

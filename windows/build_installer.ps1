@@ -10,7 +10,7 @@ if (-not $makensis) {
 }
 if (-not $makensis) { throw 'NSIS is required. Install NSIS 3.13 and add makensis.exe to PATH.' }
 $env:FE_REPO = $repo
-& $makensis "-DFE_REPO=$repo" (Join-Path $PSScriptRoot 'installer/FlipperZeroEmu.nsi')
+& $makensis /INPUTCHARSET UTF8 "-DFE_REPO=$repo" (Join-Path $PSScriptRoot 'installer/FlipperZeroEmu.nsi')
 if ($LASTEXITCODE -ne 0) { throw "NSIS failed with exit code $LASTEXITCODE" }
 $installer = Join-Path $repo 'dist/FlipperZeroEmu-Setup.exe'
 if (-not (Test-Path -LiteralPath $installer)) { throw 'NSIS did not create the setup executable.' }
