@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+VERSION="${VERSION:-0.1.0}"
+ARCH="${DEB_ARCH:-i386}"
+STAGE="$(mktemp -d "${TMPDIR:-/tmp}/flipper-zero-emulator-deb.XXXXXX")"
+OUT="$ROOT/dist/flipper-zero-emulator_${VERSION}_${ARCH}.deb"
+trap 'rm -rf "$STAGE"' EXIT
+
+if [[ "$ARCH" != i386 ]]; then
+    echo "This package recipe targets Debian 12 i386; DEB_ARCH must be i386." >&2
+    exit 2
+fi
+command -v dpkg-deb >/dev/null || { echo "Install dpkg-deb (dpkg package)." >&2; exit 2; }
+APP_STAGE="$STAGE/opt/flipper-zero-emulator"
+mkdir -p "$APP_STAGE" "$STAGE/usr/bin" \
+    "$STAGE/usr/share/applications" "$STAGE/DEBIAN"
+PAYLOAD="$ROOT/dist/FlipperZeroEmu-Debian-payload.tar"
+if [[ -f "$PAYLOAD" ]]; then
+    tar -C "$APP_STAGE" -xf "$PAYLOAD"
+else
+    tar -C "$ROOT" \
+        --exclude=__pycache__ --exclude='*.pyc' \
+        -cf - assets scripts qemu linux flipperemu keystores LICENSE README.md \
+        windows/hex_to_bin.py third_party/qemu-11.1.3.tar.xz \
+        third_party/qemu-11.1.3.tar.xz.sig docs/ARCHITECTURE.md docs/PANEL_LINK.md \
+        | tar -C "$APP_STAGE" -xf -
+fi
+
+install -m 0755 "$ROOT/linux/run_flipper_zero_emu.sh" "$STAGE/usr/bin/flipper-zero-emu"
+install -m 0644 "$ROOT/linux/flipper-zero-emu.desktop" "$STAGE/usr/share/applications/flipper-zero-emu.desktop"
+sed "s/^Version: .*/Version: $VERSION/; s/^Architecture: .*/Architecture: $ARCH/" \
+    "$ROOT/linux/debian-control" > "$STAGE/DEBIAN/control"
+chmod 0755 "$APP_STAGE/scripts/setup_qemu.sh"
+mkdir -p "$ROOT/dist"
+dpkg-deb --root-owner-group --build "$STAGE" "$OUT"
+rm -f "$PAYLOAD"
+echo "Built: $OUT"

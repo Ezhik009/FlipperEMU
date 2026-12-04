@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="/firmware">
+    <file alias="momentum-mntm-012.zip">firmware/momentum-mntm-012.zip</file>
+  </qresource>
+</RCC>
