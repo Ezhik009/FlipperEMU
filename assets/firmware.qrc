@@ -2,4 +2,7 @@
   <qresource prefix="/firmware">
     <file alias="momentum-mntm-012.zip">firmware/momentum-mntm-012.zip</file>
   </qresource>
+  <qresource prefix="/icons">
+    <file alias="flipper-zero-emu.png">icons/FlipperZeroEmu.png</file>
+  </qresource>
 </RCC>

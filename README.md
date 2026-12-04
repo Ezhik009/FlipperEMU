@@ -7,6 +7,11 @@ are in this repository. The Windows control panel is C++20/Qt 6; QEMU and the em
 Flipper window run in WSL2/WSLg because the selected QEMU machine and its firmware
 peripherals are built for Linux.
 
+The virtual LCD uses an amber-orange backlight matching the QEMU LCD model. When
+Momentum's RGB-backlight option is enabled, its emulated LED output still controls the
+screen color. The Windows app, taskbar, shortcuts, and Linux desktop entry use the same
+pixel-art Flipper icon.
+
 The emulator core and machine model are based on [FlipperZeroEmu](https://github.com/KaraZajac/FlipperZeroEmu),
 licensed under BSD-3-Clause; see [LICENSE](LICENSE), [RESEARCH.md](RESEARCH.md), and
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). It uses QEMU 11.1.3 and models the
@@ -86,23 +91,23 @@ You can also run the backend directly in WSL after the first build:
 
 ## Debian 12 i386 package
 
-`linux/build-deb.sh` produces `dist/flipper-zero-emulator_0.1.0_i386.deb`. Build it
+`linux/build-deb.sh` produces `dist/flipper-zero-emulator_0.1.1_i386.deb`. Build it
 on Debian (or WSL Debian) with `bash linux/build-deb.sh`, then install it on a
 Debian 12 32-bit PC with:
 
 ```sh
-sudo apt install ./flipper-zero-emulator_0.1.0_i386.deb
+sudo apt install ./flipper-zero-emulator_0.1.1_i386.deb
 flipper-zero-emu
 ```
 
 The package contains Momentum `mntm-012`, the FlipperEmu QEMU machine source,
 and the live Qt front panel. Debian's PyQt6 is adapted to the front panel's
-PySide6 import interface; QEMU is compiled for the host at the first launch and
-stored in `~/.cache/FlipperEmu`. Flash, SD-card and settings data live in
+PySide6 import interface; the first launch downloads the pinned QEMU source and
+compiles it for the host in `~/.cache/FlipperEmu`. Flash, SD-card and settings data live in
 `~/.local/share/FlipperZeroEmu`. The first boot needs network access only if the
 bundled QEMU source archive is missing or package dependencies were not fetched
-by apt. Install dependencies through apt; the launcher does not use pip or
-modify system Python.
+by apt. Internet access is required on the first launch to fetch QEMU; the launcher
+does not use pip or modify system Python.
 
 This package targets Debian 12 Bookworm i386. Debian 13 no longer offers i386
 as a standalone PC installation target; its i386 packages are intended for

@@ -3,6 +3,6 @@ Type=Application
 Name=Flipper Zero Emulator
 Comment=Run Momentum firmware in a virtual Flipper Zero
 Exec=/usr/bin/flipper-zero-emu
-Icon=utilities-terminal
+Icon=flipper-zero-emu
 Terminal=true
 Categories=Development;Electronics;

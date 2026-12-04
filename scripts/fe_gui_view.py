@@ -127,9 +127,10 @@ THEMES = {
         port="#11111b", pin="#f9e2af", ir="#2a1420"),
 }
 
-# Flipper's monochrome LCD: neutral gray glass and dark bitmap pixels.
-LIT_BG, LIT_FG = "#c7c7bd", "#111111"
-UNLIT_BG, UNLIT_FG = "#55554f", "#191916"
+# Flipper's monochrome LCD: amber-orange backlight and dark bitmap pixels.
+# Match the ST7567 glass in the QEMU display model (#FF8C1A lit, #3A2A18 dim).
+LIT_BG, LIT_FG = "#ff8c1a", "#1a0e04"
+UNLIT_BG, UNLIT_FG = "#3a2a18", "#241a10"
 DARK = "#090909"                                # a panel with no power
 
 KEYMAP = {
@@ -260,15 +261,17 @@ def lcd_image(frame, bg=LIT_BG, fg=LIT_FG):
     return img.convertToFormat(QtGui.QImage.Format_RGB32)   # (its own copy)
 
 
-def app_icon():
+def app_icon(size=128):
     """A small Flipper for the task bar."""
     t = THEMES["pixel"]
-    pix = QtGui.QPixmap(128, 128)
+    size = max(16, int(size))
+    pix = QtGui.QPixmap(size, size)
     pix.fill(Qt.transparent)
     p = QPainter(pix)
     p.setRenderHint(QPainter.Antialiasing, False)
-    k = 120 / BW
-    p.translate(4 - BX * k, 64 - (BY + BH / 2) * k)
+    padding = size * 4 / 128
+    k = (size - padding * 2) / BW
+    p.translate(padding - BX * k, size / 2 - (BY + BH / 2) * k)
     p.scale(k, k)
     p.setPen(QPen(QColor(t["edge"]), 5))
     p.setBrush(QColor(t["body"]))

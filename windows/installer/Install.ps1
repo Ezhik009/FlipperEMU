@@ -37,7 +37,7 @@ foreach ($shortcutPath in @(
 $uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\FlipperZeroEmu'
 New-Item -Path $uninstallKey -Force | Out-Null
 Set-ItemProperty -Path $uninstallKey -Name DisplayName -Value 'Flipper Zero Emulator'
-Set-ItemProperty -Path $uninstallKey -Name DisplayVersion -Value '0.1.0'
+Set-ItemProperty -Path $uninstallKey -Name DisplayVersion -Value '0.1.1'
 Set-ItemProperty -Path $uninstallKey -Name Publisher -Value 'FlipperZeroEmu'
 Set-ItemProperty -Path $uninstallKey -Name InstallLocation -Value $InstallDirectory
 $uninstaller = Join-Path $InstallDirectory 'Uninstall.ps1'
