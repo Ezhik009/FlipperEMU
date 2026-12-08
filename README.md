@@ -7,6 +7,21 @@ are in this repository. The Windows control panel is C++20/Qt 6; QEMU and the em
 Flipper window run in WSL2/WSLg because the selected QEMU machine and its firmware
 peripherals are built for Linux.
 
+## Run the emulator in a browser with GitHub Codespaces
+
+The browser front panel is a live web client for the real QEMU machine, not a static
+mock-up. Open this repository on GitHub, choose **Code > Codespaces > Create codespace on
+main**, and wait for the container setup to finish. Codespaces opens the forwarded
+**FlipperEmu Browser Lab** port in a browser tab. Press **Start firmware** to build the
+QEMU backend on first launch and boot the bundled Momentum firmware. Use the on-screen
+buttons or arrow keys, Enter and Backspace. A compatible firmware file can be selected
+in the web panel.
+
+Codespaces runs the emulator server while that Codespace is active; it is not a permanent
+public hosting service. The forwarded port is configured **private** by default. Stop the
+Codespace when finished to stop the virtual device and its compute session. QEMU downloads
+its pinned source archive and compiles it on first boot, which can take several minutes.
+
 The virtual LCD uses an amber-orange backlight matching the QEMU LCD model. When
 Momentum's RGB-backlight option is enabled, its emulated LED output still controls the
 screen color. The Windows app, taskbar, shortcuts, and Linux desktop entry use the same

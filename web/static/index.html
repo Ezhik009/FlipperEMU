@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101010"><title>FlipperEmu — Browser Lab</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header><div class="brand"><div class="brand-mark">F0</div><div>FLIPPER<span>EMU</span><small>BROWSER LAB</small></div></div><div class="status"><i id="statusDot"></i><span id="statusText">Подключение к виртуальному устройству…</span></div></header>
+  <main>
+    <section class="toolbar"><div><label class="eyebrow">УСТРОЙСТВО</label><h1>Flipper Zero <b>·</b> <span id="fwName">Momentum mntm-012</span></h1></div><div class="actions"><button class="primary" id="boot">▶ Запустить прошивку</button><button id="pause" disabled>Ⅱ Пауза</button><button id="reset" disabled>↻ Сброс</button><button class="danger" id="stop" disabled>■ Стоп</button></div></section>
+    <section class="layout">
+      <article class="device-card"><div class="device-label"><span>ВИРТУАЛЬНОЕ УСТРОЙСТВО</span><span class="tiny-led" id="led"></span></div>
+        <div class="device-shell"><div class="speaker-slot"></div><div class="lcd-frame"><canvas id="lcd" width="128" height="64" aria-label="Живой экран эмулируемой прошивки"></canvas></div><div class="nav-keys"><button data-key="up" aria-label="Up">▲</button><button data-key="left" aria-label="Left">◀</button><button data-key="ok" aria-label="OK" class="ok">OK</button><button data-key="right" aria-label="Right">▶</button><button data-key="down" aria-label="Down">▼</button></div><button class="back-key" data-key="back">BACK</button><div class="flipper-mark">🌀 <span>flipper</span></div></div>
+        <div class="key-help">Клавиатура: стрелки · Enter = OK · Backspace = Back</div>
+      </article>
+      <aside class="side">
+        <section class="panel"><h2>ПРОШИВКА</h2><p>Запусти Momentum из комплекта или загрузи совместимый файл.</p><label class="filepick" for="firmware">Выбрать прошивку <span>ZIP · TGZ · DFU · BIN · ELF</span></label><input id="firmware" type="file" accept=".zip,.tgz,.dfu,.bin,.elf,.hex"><div id="selectedFile" class="filename">Прошивка Momentum будет выбрана автоматически</div><button id="bootUpload" class="wide">Загрузить и запустить</button></section>
+        <section class="panel hardware"><h2>СОСТОЯНИЕ CPU</h2><div class="metric"><span>Режим</span><b id="cpuState">Ожидание</b></div><div class="metric"><span>LCD link</span><b id="linkState">Нет связи</b></div><div class="metric"><span>Подсветка</span><b id="backlight">—</b></div></section>
+        <section class="panel log-panel"><h2>СОБЫТИЯ</h2><div id="log" class="log">Браузер подключён. Нажми «Запустить прошивку».</div></section>
+      </aside>
+    </section>
+    <footer>QEMU выполняет настоящую прошивку STM32WB55 в Codespace. Радио- и NFC-устройства остаются виртуальными.</footer>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

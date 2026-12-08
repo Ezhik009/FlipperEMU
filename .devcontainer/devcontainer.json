@@ -1,0 +1,15 @@
+{
+  "name": "FlipperEmu Browser Lab",
+  "build": { "dockerfile": "Dockerfile" },
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": {
+      "label": "FlipperEmu Browser Lab",
+      "onAutoForward": "openBrowser",
+      "visibility": "private"
+    }
+  },
+  "postCreateCommand": "python3 -m venv .venv && .venv/bin/pip install -r web/requirements.txt",
+  "postStartCommand": "bash .devcontainer/start-web.sh",
+  "remoteUser": "vscode"
+}
